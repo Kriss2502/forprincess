@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Destiny Journey ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        /* === STYLE CHO MÀN HÌNH KHÓA MẬT KHẨU === */
+        #password-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #1a1a2e 0%, #161625 100%);
+            display: flex; justify-content: center; align-items: center; z-index: 999999;
+        }
+        .password-box {
+            background: rgba(255, 255, 255, 0.95); padding: 30px; border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; max-width: 360px; width: 85%;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .password-box h3 { color: #4b3d8e; margin-top: 0; font-size: 1.1rem; }
+        .password-box input {
+            width: 80%; padding: 10px; border: 2px solid #ddd; border-radius: 10px;
+            text-align: center; font-size: 1.2rem; font-weight: bold; letter-spacing: 2px; outline: none; margin-bottom: 15px;
+            color: #1a1a2e; background-color: #fff;
+        }
+        .password-box button {
+            background: #4b3d8e; color: white; border: none; padding: 10px 25px;
+            border-radius: 50px; font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        .password-box button:hover { background: #3a2e72; }
+        .error-pass { color: #ff7675; font-size: 0.85rem; margin-top: 10px; display: none; }
+
+        /* === NÚT ĐIỀU KHIỂN NHẠC GÓC MÀN HÌNH === */
+        #music-control {
+            position: fixed; bottom: 20px; right: 20px; z-index: 99999;
+            background: rgba(255, 255, 255, 0.85); border: 2px solid #d4af37;
+            border-radius: 50%; width: 45px; height: 45px; display: flex;
+            justify-content: center; align-items: center; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2); font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+        #music-control.playing {
+            animation: rotateMusic 4s linear infinite;
+        }
+        @keyframes rotateMusic {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        :root {
+            --primary-gold: #f4d03f;
+            --bg-light: linear-gradient(135deg, #fff9ad 0%, #ffe4e8 100%);
+            --gold-text: #b8860b;
+            --gold-glow: rgba(244, 208, 63, 0.4);
+            --cute-pink: #ff85a2;
+        }
+
+        body {
+            margin: 0; height: 100vh; display: flex; justify-content: center; align-items: center;
+            background: var(--bg-light); font-family: 'Montserrat', sans-serif;
+            overflow: hidden; transition: all 1.5s ease;
+            position: relative;
+        }
+
+        .stars-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 1;
+        }
+        .star {
+            position: absolute; border-radius: 50%; opacity: 0;
+            animation: twinkle var(--duration) infinite ease-in-out;
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.3); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.9); padding: 30px; border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1); text-align: center;
+            max-width: 550px; width: 90%; position: relative; z-index: 100;
+            border: 5px solid #fff; transition: all 0.5s ease;
+        }
+
+        /* ================= STYLE QUẢ CẦU PHA LÊ KHÓA TẦN SỐ ================= */
+        .oracle-container {
+            position: relative; display: flex; flex-direction: column; align-items: center;
+        }
+        .crystal-ball-wrapper {
+            position: relative; width: 160px; height: 160px; margin-bottom: 25px;
+        }
+        .crystal-ball {
+            width: 100%; height: 100%; border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8) 0%, rgba(254, 249, 195, 0.5) 40%, rgba(244, 208, 63, 0.25) 80%);
+            box-shadow: inset 0 0 25px rgba(255, 255, 255, 0.6), 0 0 25px var(--gold-glow), 0 0 50px rgba(244, 208, 63, 0.15);
+            position: relative; overflow: hidden; display: flex; justify-content: center; align-items: center;
+            border: 2px solid rgba(255, 255, 255, 0.6); transition: all 1s ease;
+        }
+        .crystal-ball::before {
+            content: ''; position: absolute; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.6) 0%, transparent 60%);
+            animation: smokeRotate 7s linear infinite; opacity: 0.8;
+        }
+        @keyframes smokeRotate {
+            0% { transform: rotate(0deg) translate(-5px, -5px); }
+            50% { transform: rotate(180deg) translate(5px, 5px); }
+            100% { transform: rotate(360deg) translate(-5px, -5px); }
+        }
+        .oracle-eye {
+            font-size: 55px; z-index: 2; filter: drop-shadow(0 0 8px rgba(184, 134, 11, 0.3));
+            transition: transform 0.5s ease, opacity 0.5s ease;
+        }
+        .ball-stand {
+            width: 100px; height: 22px; background: linear-gradient(90deg, #e6b800 0%, #fff3b3 50%, #e6b800 100%);
+            border-top: 3px solid #fff; border-radius: 6px 6px 12px 12px;
+            margin-top: -6px; box-shadow: 0 5px 15px rgba(212, 133, 0, 0.15);
+        }
+        .slider-group {
+            width: 100%; margin: 20px 0 10px 0;
+        }
+        .slider-box {
+            margin-bottom: 20px; text-align: left;
+        }
+        .slider-label {
+            display: flex; justify-content: space-between; font-size: 0.8rem;
+            color: #8d7662; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.5px;
+        }
+        .slider-label span.val-display {
+            color: #e65100; font-family: monospace; font-size: 1.15rem; font-weight: bold;
+        }
+        .oracle-slider {
+            -webkit-appearance: none; width: 100%; height: 8px; border-radius: 10px;
+            background: #fff0d4; border: 1.5px solid #ffcc80; outline: none;
+        }
+        .oracle-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%;
+            background: linear-gradient(135deg, #ffb300 0%, #ff6f00 100%);
+            cursor: pointer; box-shadow: 0 3px 8px rgba(255,111,0,0.3);
+            border: 2px solid #fff; transition: transform 0.1s;
+        }
+        .oracle-slider::-webkit-slider-thumb:active { transform: scale(1.2); }
+        .ball-unlocked {
+            background: radial-gradient(circle, #fff 0%, #f4d03f 50%, #ff9f43 100%) !important;
+            box-shadow: 0 0 40px #fff, 0 0 80px var(--primary-gold) !important; transform: scale(1.1);
+        }
+        /* =================================================================== */
+
+        /* === STYLE MÀN HÌNH QUÉT CAMERA GIẢ LẬP ĐÁNG YÊU === */
+        .fake-scan-container {
+            position: relative; width: 180px; height: 180px; margin: 20px auto;
+            border-radius: 50%; background: #fff5f7;
+            border: 4px dashed var(--cute-pink);
+            box-shadow: 0 0 20px rgba(255, 133, 162, 0.3);
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+        .scan-cute-icon {
+            font-size: 4.5rem; transition: all 0.5s ease;
+            animation: pulseCute 1.5s infinite ease-in-out;
+            z-index: 2;
+        }
+        @keyframes pulseCute {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .scan-cute-line {
+            position: absolute; width: 100%; height: 6px;
+            background: linear-gradient(90deg, transparent, var(--cute-pink), transparent);
+            box-shadow: 0 0 8px var(--cute-pink); top: 0; left: 0;
+            z-index: 3; display: none;
+        }
+        @keyframes fakeScanAnim {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+        .scan-bg-deco {
+            position: absolute; width: 140%; height: 140%;
+            border: 2px dotted #ffccd5; border-radius: 50%;
+            animation: rotateDeco 12s linear infinite; opacity: 0.6; z-index: 1;
+        }
+        @keyframes rotateDeco {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .card.tarot-mode { background: #2d1b4e !important; border: 2px solid #d4af37 !important; color: #d4af37 !important; }
+        
+        h2 { color: var(--gold-text); font-size: 1.1rem; margin-bottom: 20px; line-height: 1.4; min-height: 3rem; }
+
+        .btn-group { display: flex; justify-content: center; gap: 15px; margin-top: 20px; flex-wrap: wrap; }
+
+        button {
+            padding: 12px 25px; border: none; border-radius: 50px;
+            font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 0.9rem;
+        }
+
+        .btn-gold { background: var(--primary-gold); color: #5d4037; box-shadow: 0 4px 15px rgba(244, 208, 63, 0.4); }
+        .btn-gray { background: #bdc3c7; color: white; }
+
+        #camera-scan-area { display: none; }
+        #heart-frequency-area { display: none; }
+        .big-heart-container { position: relative; margin: 15px auto; width: 80px; height: 80px; cursor: pointer; }
+        .big-heart { font-size: 60px; display: inline-block; transition: transform 0.1s; }
+        .freq-bar { width: 100%; height: 10px; background: #eee; border-radius: 10px; margin-top: 15px; overflow: hidden; }
+        #freq-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #f4d03f, #ff4d6d); transition: width 0.3s; }
+
+        .heart-rain { position: fixed; color: #ff4d6d; animation: fastRain 1.5s linear forwards; z-index: 9999; pointer-events: none; top: -50px; }
+        @keyframes fastRain { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
+
+        .floating-heart {
+            position: fixed; bottom: -50px; color: #ff4d6d;
+            animation: floatUp var(--d) linear infinite;
+            z-index: 50; pointer-events: none; opacity: 0.6;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-110vh) translateX(var(--x)) rotate(360deg); opacity: 0; }
+        }
+
+        #warning-area { display: none; }
+        .bounce-icon { font-size: 4.5rem; display: block; animation: bounce 0.8s infinite; margin-bottom: 15px; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+        #quiz-area, #loading-screen, #scratch-area, #story-area, #flip-area, #final-area { display: none; }
+        
+        #typewriter-text, #story-text { 
+            text-align: justify; line-height: 1.8; font-size: 1.15rem; 
+            white-space: pre-line; color: #333;
+        }
+        #story-text { color: #e0d4ff; }
+        .birthday-title { font-family: 'Dancing Script', cursive; color: var(--gold-text); font-size: 3rem; margin-bottom: 20px; }
+
+        .grid-cards { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+        .flip-card { width: 280px; height: 110px; perspective: 1000px; cursor: pointer; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.8s; transform-style: preserve-3d; }
+        .flipped .flip-card-inner { transform: rotateX(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: 12px; box-sizing: border-box; }
+        .card-front { background: #4b3d8e; color: #d4af37; border: 1px solid #d4af37; font-size: 1.5rem; }
+        .card-back { background: #fff; color: #1a1a2e; transform: rotateX(180deg); font-size: 0.85rem; border: 1px solid #d4af37; line-height: 1.4; }
+    </style>
+</head>
+<body>
+
+    <div id="password-screen">
+        <div class="password-box">
+            <h3>🔑 Nhập mã định mệnh để truy cập</h3>
+            <input type="text" id="pass-input" placeholder="Nhập mã...">
+            <br>
+            <button onclick="checkPassword()">Xác nhận</button>
+            <div id="error-msg" class="error-pass">Mã truy cập không đúng rồi ạ! 🤫</div>
+        </div>
+    </div>
+
+    <div id="music-control" onclick="toggleMusic()">🔇</div>
+
+    <audio id="bg-music" src="nhac.mp3" preload="auto" loop></audio>
+
+    <div class="stars-container" id="stars"></div>
+
+    <div class="card" id="oracle-lock-screen">
+        <div class="oracle-container">
+            <h2 id="oracle-status-text" style="min-height:auto; margin-bottom:15px;">Vũ trụ đang chờ kết nối...🔮</h2>
+            
+            <div class="crystal-ball-wrapper">
+                <div id="crystal-ball" class="crystal-ball">
+                    <span id="oracle-eye" class="oracle-eye">🔮</span>
+                </div>
+                <div class="ball-stand"></div>
+            </div>
+
+            <div class="slider-group">
+                <div class="slider-box">
+                    <div class="slider-label">
+                        <span>TẦN SỐ THÁNG</span>
+                        <span id="val-month" class="val-display">01</span>
+                    </div>
+                    <input type="range" id="slide-month" class="oracle-slider" min="1" max="12" value="1" oninput="updateOracle()">
+                </div>
+                
+                <div class="slider-box">
+                    <div class="slider-label">
+                        <span>NĂNG LƯỢNG NĂM</span>
+                        <span id="val-year" class="val-display">1990</span>
+                    </div>
+                    <input type="range" id="slide-year" class="oracle-slider" min="1990" max="2005" value="1990" oninput="updateOracle()">
+                </div>
+            </div>
+        </div>
+        <p style="font-size: 0.75rem; color:#a1887f; font-style:italic; margin-top:10px;">Mẹo: Điều chỉnh 2 thanh năng lượng trùng khớp với Tháng - Năm sinh định mệnh của chị để kích hoạt!</p>
+    </div>
+
+    <div class="card" id="quiz-area">
+        <div id="camera-scan-area">
+            <h2 id="camera-status-title" style="color: #6a4c93;">Hệ thống yêu cầu quét diện mạo... ✨<br><span style="font-size:0.85rem; font-weight:normal; color:#888;">(Vui lòng chuẩn bị một nụ cười thật tươi trước màn hình)</span></h2>
+            
+            <div class="fake-scan-container">
+                <div class="scan-bg-deco"></div>
+                <span id="cute-scan-icon" class="scan-cute-icon">🐱</span>
+                <div id="cute-scan-line" class="scan-cute-line"></div>
+            </div>
+
+            <div class="btn-group">
+                <button id="btn-start-scan" class="btn-gold" style="background: var(--cute-pink); color:#fff; box-shadow: 0 4px 15px rgba(255,133,162,0.4);" onclick="startCuteFakeScan()">Nhấn để bắt đầu quét ✨</button>
+            </div>
+        </div>
+
+        <div id="heart-frequency-area">
+            <h2>Chạm vào trái tim để đồng bộ tần số cảm xúc hiện tại... 💓</h2>
+            <div class="big-heart-container" onclick="increaseFreq(event)">
+                <span class="big-heart">❤️</span>
+            </div>
+            <div id="freq-percent" style="font-weight:bold; color:#ff4d6d;">0%</div>
+            <div class="freq-bar"><div id="freq-fill"></div></div>
+            <button class="btn-gold" style="margin-top: 25px;" onclick="goToQuiz()">Tiếp theo ✨</button>
+        </div>
+
+        <div id="text-quiz" style="display: none;">
+            <div id="feedback-msg" style="color:#e74c3c; font-weight:bold; height:20px; opacity:0; transition:0.3s;">vui lòng chọn ô đúng</div>
+            <h2 id="question-text">Người dùng này rất xinh luôn đó</h2>
+            <div class="btn-group">
+                <button id="btn-vàng" class="btn-gold" onclick="handleYes()">Đúng vậy ✨</button>
+                <button id="btn-xám" class="btn-gray" onclick="handleNo()">Không đúng</button>
+            </div>
+        </div>
+
+        <div id="warning-area">
+            <span id="warning-icon" class="bounce-icon">😡</span>
+            <h2 id="warning-msg"></h2>
+            <div id="warning-btns" class="btn-group"></div>
+        </div>
+    </div>
+
+    <div id="loading-screen" style="text-align:center; color:#d4af37; z-index:100; position:relative;">
+        <h3>Đang Giải Mã Tần Số...</h3>
+    </div>
+
+    <div class="card tarot-mode" id="scratch-area">
+        <h2 style="color:#d4af37">Một chút thông điệp nhỏ trước khi xem lời chúc nhé ạ... 🔮</h2>
+        <canvas id="scratch-canvas" width="300" height="150"></canvas>
+    </div>
+
+    <div class="card tarot-mode" id="story-area">
+        <h2 style="color:#d4af37; min-height: auto; margin-bottom: 15px;">Dòng Chảy Thời Gian ⏳</h2>
+        <div id="story-text"></div>
+        <button id="story-to-cards" class="btn-gold" style="display:none; margin-top:20px; width:100%" onclick="goToCardsScreen()">Bước vào thế giới Tarot ✨</button>
+    </div>
+
+    <div class="card tarot-mode" id="flip-area">
+        <h2 style="color:#d4af37">Thông điệp Vũ Trụ gửi đến chị 🃏</h2>
+        <div id="grid-cards" class="grid-cards"></div>
+        <button id="next-to-final" class="btn-gold" style="display:none; margin-top:20px; width:100%" onclick="showFinal()">Xem điều cuối cùng ✨</button>
+    </div>
+
+    <div class="card" id="final-area">
+        <h1 class="birthday-title">Happy Birthday!</h1>
+        <div id="typewriter-text"></div>
+    </div>
+
+    <script>
+        const MY_PASSWORD = '121998'; 
+        const music = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-control');
+        let isMusicPlaying = false;
+
+        music.volume = 0.2;
+
+        function forcePlayMusic() {
+            if (!isMusicPlaying) {
+                music.play().then(() => {
+                    isMusicPlaying = true;
+                    musicBtn.innerText = "🎵";
+                    musicBtn.classList.add('playing');
+                }).catch(e => console.log("Chờ tương tác..."));
+            }
+        }
+
+        function toggleMusic() {
+            if (music.paused) {
+                music.play().then(() => {
+                    isMusicPlaying = true;
+                    musicBtn.innerText = "🎵";
+                    musicBtn.classList.add('playing');
+                });
+            } else {
+                music.pause();
+                isMusicPlaying = false;
+                musicBtn.innerText = "🔇";
+                musicBtn.classList.remove('playing');
+            }
+        }
+
+        function checkPassword() {
+            const userInput = document.getElementById('pass-input').value.trim();
+            if(userInput === MY_PASSWORD) {
+                document.getElementById('password-screen').style.display = 'none';
+                forcePlayMusic(); 
+            } else {
+                document.getElementById('error-msg').style.display = 'block';
+            }
+        }
+        
+        document.getElementById('pass-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') { checkPassword(); }
+        });
+
+        function createStars() {
+            const container = document.getElementById('stars');
+            const count = 70;
+            for(let i=0; i<count; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 4 + 2 + 'px';
+                star.style.width = size;
+                star.style.height = size;
+                star.style.background = Math.random() > 0.5 ? '#fff' : '#f4d03f';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--duration', Math.random() * 2 + 1 + 's');
+                star.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(star);
+            }
+        }
+        createStars();
+
+        const targetMonth = 12;
+        const targetYear = 1998;
+        let isUnlocked = false;
+
+        function updateOracle() {
+            if (isUnlocked) return;
+            forcePlayMusic(); 
+
+            const mVal = parseInt(document.getElementById('slide-month').value);
+            const yVal = parseInt(document.getElementById('slide-year').value);
+
+            document.getElementById('val-month').innerText = mVal < 10 ? '0' + mVal : mVal;
+            document.getElementById('val-year').innerText = yVal;
+
+            const ball = document.getElementById('crystal-ball');
+            const eye = document.getElementById('oracle-eye');
+            const statusTxt = document.getElementById('oracle-status-text');
+
+            if (mVal === targetMonth || yVal === targetYear) {
+                eye.innerText = "✨";
+                statusTxt.innerText = "Dòng năng lượng đang ấm dần lên...! 💛";
+                ball.style.boxShadow = "0 0 35px #f4d03f, inset 0 0 20px rgba(254, 249, 195, 0.8)";
+            } else {
+                eye.innerText = "🔮";
+                statusTxt.innerText = "Vũ trụ đang dò tìm tần số...";
+                ball.style.boxShadow = "0 0 25px var(--gold-glow), inset 0 0 25px rgba(255, 255, 255, 0.6)";
+            }
+
+            if (mVal === targetMonth && yVal === targetYear) {
+                isUnlocked = true;
+                ball.classList.add('ball-unlocked');
+                eye.innerText = "☀️";
+                eye.style.transform = "scale(1.35)";
+                statusTxt.innerText = "Tần số trùng khớp! Cổng thần bí đã mở... 🔓";
+                statusTxt.style.color = "#e65100";
+
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+
+                setTimeout(() => {
+                    document.getElementById('oracle-lock-screen').style.display = 'none';
+                    document.getElementById('quiz-area').style.display = 'block';
+                    document.getElementById('camera-scan-area').style.display = 'block';
+                }, 2000);
+            }
+        }
+
+        function startCuteFakeScan() {
+            forcePlayMusic();
+            const btn = document.getElementById('btn-start-scan');
+            const scanLine = document.getElementById('cute-scan-line');
+            const scanIcon = document.getElementById('cute-scan-icon');
+            const title = document.getElementById('camera-status-title');
+            
+            btn.disabled = true;
+            btn.style.background = '#bdc3c7';
+            btn.innerText = 'Đang phân tích nét đáng yêu...';
+            
+            scanLine.style.display = 'block';
+            scanLine.style.animation = 'fakeScanAnim 1.6s linear infinite';
+
+            let progress = 0;
+            const cuteIcons = ["🐱", "🦊", "🐼", "👑"];
+            const textUpdates = [
+                "Đang nhận diện mức độ cute... 🐾",
+                "Đang đo lường chỉ số nụ cười tỏa nắng... ⭐",
+                "Phát hiện năng lượng dễ thương vượt mức cho phép! 💖",
+                "Xác nhận danh tính chính chủ: Chị Ngọc Nguyên 🥰"
+            ];
+
+            const interval = setInterval(() => {
+                progress += 25;
+                if (progress <= 100) {
+                    scanIcon.innerText = cuteIcons[(progress/25)-1];
+                    title.innerHTML = `Hệ thống quét diện mạo...<br><span style='color:#ff85a2; font-weight:bold;'>${textUpdates[(progress/25)-1]}</span>`;
+                }
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    scanLine.style.display = 'none';
+                    confetti({ particleCount: 60, spread: 50 });
+                    
+                    setTimeout(() => {
+                        document.getElementById('camera-scan-area').style.display = 'none';
+                        document.getElementById('heart-frequency-area').style.display = 'block';
+                    }, 1500);
+                }
+            }, 1200);
+        }
+
+        let qStage = 1; 
+        let freqValue = 0;
+        let rainActive = false;
+        let greyCount = 0;
+
+        function handleYes() {
+            forcePlayMusic(); 
+            if (qStage === 1) {
+                qStage = 2;
+                updateUI("Xác nhận người dùng sở hữu đôi mắt và nụ cười rất đẹp?", "Xác nhận", "Không xác nhận");
+            } else if (qStage === 2) {
+                qStage = 3;
+                disableEscape();
+                updateUI("Cảnh báo: Phát hiện người dùng hay thức khuya?", "Sẽ ngủ sớm", "Tiếp tục thức khuya");
+            } else if (qStage === 3) {
+                showWarningPage("happy");
+            }
+        }
+
+        function handleNo() {
+            const btnX = document.getElementById('btn-xám');
+            if (qStage === 1) {
+                btnX.innerText = "này không được tự ti đâu nhé";
+                btnX.style.background = "#ff7675";
+            } else if (qStage === 2) {
+                greyCount++;
+                if (greyCount === 1) {
+                    const fb = document.getElementById('feedback-msg');
+                    fb.style.opacity = "1";
+                    setTimeout(() => fb.style.opacity = "0", 2000);
+                } else {
+                    enableEscape();
+                }
+            } else if (qStage === 3) {
+                showWarningPage("angry");
+            }
+        }
+
+        function updateUI(q, v, x) {
+            document.getElementById('question-text').innerText = q;
+            document.getElementById('btn-vàng').innerText = v;
+            const btnX = document.getElementById('btn-xám');
+            btnX.innerText = x;
+            btnX.style.display = "inline-block";
+            btnX.style.background = "#bdc3c7";
+            btnX.style.position = "relative";
+            btnX.style.left = "0"; btnX.style.top = "0";
+            greyCount = 0;
+        }
+
+        function increaseFreq(e) {
+            forcePlayMusic(); 
+            if (freqValue < 100) {
+                freqValue += 5;
+                document.getElementById('freq-fill').style.width = freqValue + '%';
+                document.getElementById('freq-percent').innerText = freqValue + '%';
+                
+                for(let i=0; i<3; i++) {
+                    const h = document.createElement('div');
+                    h.className = 'heart-rain';
+                    h.innerText = ['❤️', '💖', '✨', '💓'][Math.floor(Math.random()*4)];
+                    h.style.left = Math.random() * 100 + 'vw';
+                    h.style.fontSize = (Math.random()*20 + 20) + 'px';
+                    document.body.appendChild(h);
+                    setTimeout(() => h.remove(), 1500);
+                }
+
+                if (freqValue >= 100 && !rainActive) {
+                    rainActive = true;
+                    triggerHeartRain();
+                }
+            }
+        }
+
+        function triggerHeartRain() {
+            const end = Date.now() + 4000;
+            const interval = setInterval(() => {
+                if (Date.now() > end) return clearInterval(interval);
+                for(let i=0; i<8; i++) {
+                    const h = document.createElement('div');
+                    h.className = 'heart-rain';
+                    h.innerText = ['❤️', '💖', '✨', '💓'][Math.floor(Math.random()*4)];
+                    h.style.left = Math.random() * 100 + 'vw';
+                    h.style.fontSize = (Math.random()*25 + 20) + 'px';
+                    document.body.appendChild(h);
+                    setTimeout(() => h.remove(), 1500);
+                }
+            }, 100);
+        }
+
+        function goToQuiz() {
+            forcePlayMusic();
+            document.getElementById('heart-frequency-area').style.display = 'none';
+            document.getElementById('text-quiz').style.display = 'block';
+            qStage = 1;
+            updateUI("Người dùng này rất xinh luôn đó", "Đúng vậy", "Không đúng");
+        }
+
+        function enableEscape() {
+            const btnX = document.getElementById('btn-xám');
+            btnX.onmouseover = () => {
+                const x = Math.random() * (window.innerWidth - 150);
+                const y = Math.random() * (window.innerHeight - 50);
+                btnX.style.position = 'fixed';
+                btnX.style.left = x + 'px';
+                btnX.style.top = y + 'px';
+                btnX.style.zIndex = "999";
+            };
+        }
+
+        function disableEscape() {
+            document.getElementById('btn-xám').onmouseover = null;
+        }
+
+        function showWarningPage(status) {
+            document.getElementById('text-quiz').style.display = 'none';
+            const area = document.getElementById('warning-area');
+            const icon = document.getElementById('warning-icon');
+            const msg = document.getElementById('warning-msg');
+            const btns = document.getElementById('warning-btns');
+            area.style.display = 'block';
+            btns.innerHTML = "";
+
+            if (status === "angry") {
+                icon.innerText = "😡";
+                msg.innerText = "Ngủ sớm nhé thức khuya sẽ hại sức khỏe đó";
+                msg.style.color = "#e74c3c";
+                btns.innerHTML = `<button class="btn-gold" onclick="backToWarning()">Chọn lại</button>`;
+            } else {
+                icon.innerText = "😊";
+                msg.innerText = "Ngoan quá đi! Ai mà giỏi thế không biết";
+                msg.style.color = "#2ecc71";
+                btns.innerHTML = `<button class="btn-gold" onclick="startTransition()">Tiếp tục mở khóa 🔓</button>`;
+            }
+        }
+
+        function backToWarning() {
+            document.getElementById('warning-area').style.display = 'none';
+            document.getElementById('text-quiz').style.display = 'block';
+        }
+
+        function startTransition() {
+            forcePlayMusic();
+            document.getElementById('quiz-area').style.display = 'none';
+            document.getElementById('loading-screen').style.display = 'block';
+            document.body.style.background = "#1a1a2e";
+            setTimeout(() => {
+                document.getElementById('loading-screen').style.display = 'none';
+                document.getElementById('scratch-area').style.display = 'block';
+                initScratch();
+            }, 2000);
+        }
+
+        function initScratch() {
+            const canvas = document.getElementById('scratch-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#4b3d8e'; ctx.fillRect(0,0,300,150);
+            ctx.fillStyle = '#d4af37'; ctx.font = '14px Montserrat'; ctx.fillText('Cào để mở cổng Tarot', 75, 80);
+            
+            let drawing = false;
+            const scratch = (e) => {
+                forcePlayMusic(); 
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.clientX || e.touches[0].clientX) - rect.left;
+                const y = (e.clientY || e.touches[0].clientY) - rect.top;
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath(); ctx.arc(x, y, 25, 0, Math.PI*2); ctx.fill();
+                let pix = ctx.getImageData(0,0,300,150).data, count = 0;
+                for(let i=3; i<pix.length; i+=4) if(pix[i]===0) count++;
+                if(count > pix.length/8) showStory();
+            };
+            canvas.onmousedown = () => drawing = true;
+            canvas.onmouseup = () => drawing = false;
+            canvas.onmousemove = (e) => drawing && scratch(e);
+            
+            canvas.ontouchstart = () => drawing = true;
+            canvas.ontouchend = () => drawing = false;
+            canvas.ontouchmove = (e) => drawing && scratch(e);
+        }
+
+        function showStory() {
+            document.getElementById('scratch-area').style.display = 'none';
+            document.getElementById('story-area').style.display = 'block';
+            
+            const storyMsg = `Vũ trụ luôn vận hành theo cách riêng của nó...\nCó những cuộc gặp gỡ đã được định sẵn từ trước, đi qua những năm tháng thăng trầm để rồi hội ngộ tại khoảnh khắc này.\n\nMỗi chương trong cuộc đời chị đều giống như một trang sách đầy màu sắc, và mỗi người ghé qua đều để lại một bài học đáng trân trọng. Vậy nên, chuyện cũ xin đừng nặng lòng nữa nhé. Hãy cùng đón nhận những thông điệp mà các vì sao đã chuẩn bị riêng cho hành trình sắp tới của chị... ✨`;
+            
+            let i = 0;
+            function typeStory() {
+                if(i < storyMsg.length) {
+                    document.getElementById('story-text').innerHTML += storyMsg.charAt(i) === '\n' ? '<br>' : storyMsg.charAt(i);
+                    i++; 
+                    setTimeout(typeStory, 40);
+                } else {
+                    document.getElementById('story-to-cards').style.display = 'block';
+                }
+            }
+            typeStory();
+        }
+
+        function goToCardsScreen() {
+            forcePlayMusic();
+            document.getElementById('story-area').style.display = 'none';
+            document.getElementById('flip-area').style.display = 'block';
+            showCards();
+        }
+
+        // ================= HÀM TAROT HOÀN CHỈNH ĐÃ TÍCH HỢP BỘ 40 LÁ VÀ SỬA LỖI =================
+        function showCards() {
+            const fullDeck = [
+    { n: "The Fool", t: "Bản đồ tinh tú báo hiệu đây là lúc chị gom hết can đảm thử sức với những điều siêu mới mẻ. Chị cứ tung tăng bước đi, Vũ Trụ bảo kê chị hết mình nha!" },
+    { n: "The Magician", t: "Năng lượng sắp tới sẽ biến chị thành một phù thủy nhỏ đầy phép thuật, muốn gì được nấy, thông minh và khéo léo số một luôn." },
+    { n: "The High Priestess", t: "Trực giác của chị thời gian tới sẽ nhạy bén cực kỳ, sở hữu giác quan thứ sáu siêu đỉnh nên ai định giấu gì là chị phát hiện ra ngay á!" },
+    { n: "The Empress", t: "Tiên đoán chị sẽ như một nàng công chúa nhỏ được cưng chiều, cuộc sống lúc nào cũng sung túc, êm ấm và ngập tràn vị ngọt hạnh phúc." },
+    { n: "The Emperor", t: "Chương tiếp theo khẳng định chị sẽ cực kỳ ngầu và tự tin. Một mình chị có thể tự chủ gặt hái thành công khiến ai cũng nể phục." },
+    { n: "The Hierophant", t: "Chị sẽ nhận được những lời khuyên siêu thông thái hoặc có duyên gặp gỡ những người thầy, người dẫn đường cực kỳ có tâm đó nha." },
+    { n: "The Lovers", t: "Dòng chảy thời gian hứa hẹn mang đến một mối nhân duyên ngọt như kẹo bông, một người xuất hiện để thấu hiểu và cưng chiều chị chạm nóc." },
+    { n: "The Chariot", t: "Tốc độ bứt phá đỉnh cao! Mọi rắc rối hay thử thách cản đường đều bị sự kiên định và nét giỏi giang của chị đánh bại một cách dễ dàng." },
+    { n: "Strength", t: "Thông điệp bảo rằng nhìn chị dịu dàng thế thôi chứ bên trong mạnh mẽ lắm, khó khăn mấy cũng bị sự kiên nhẫn của chị thuần hóa cái một." },
+    { n: "Justice", t: "Mọi sự công bằng và may mắn sẽ đứng về phía chị, các quyết định, giấy tờ hay mục tiêu học tập đều diễn ra suôn sẻ, rạch ròi." },
+    { n: "Temperance", t: "Năng lượng chữa lành giúp chị giữ được tâm trạng lúc nào cũng bình yên, nhẹ nhàng, tâm hồn lúc nào cũng đẹp đẽ và an yên." },
+    { n: "The Star", t: "Một bầu trời lấp lánh đầy hy vọng! Chị đi đến đâu là tỏa hào quang may mắn và mang nguồn năng lượng tích cực đến cho mọi người đến đó." },
+    { n: "The Sun", t: "Điềm báo đại cát dành riêng cho chị! Nụ cười tỏa nắng của chị sẽ làm bừng sáng mọi thứ, đón nhận vô vàn tin vui rực rỡ." },
+    { n: "The Judgement", t: "Một tiếng gọi từ Vũ Trụ mang đến cơ hội để chị F5 bản thân, thức tỉnh những tài năng tiềm ẩn và bước lên một tầm cao mới." },
+    { n: "The World", t: "Đã đến thời khắc hoàn hảo để chị gặt hái quả ngọt sau chuỗi ngày nỗ lực. Mọi mong muốn thầm kín đều được Vũ Trụ hoàn thành viên mãn." },
+
+    { n: "Ace of Pentacles", t: "Vận tài lộc bất ngờ gõ cửa! Ví tiền của chị chuẩn bị béo mầm vì có cơ hội lớn nhận quà hoặc hái ra tiền đó nha." },
+    { n: "Two of Pentacles", t: "Dù lịch trình sắp tới có bận rộn đến mấy thì chị vẫn xử lý siêu khéo, vừa học giỏi làm tốt mà chơi cũng nhiệt tình hết nấc." },
+    { n: "Three of Pentacles", t: "Năng lực chuyên môn của chị tăng vọt, đi đến đâu cũng được mọi người khen ngợi, quý mến và gặp được những đồng đội siêu ăn ý." },
+    { n: "Four of Pentacles", t: "Tài chính của chị đang ở trạng thái siêu an toàn và ổn định. Chị biết cách quản lý chi tiêu cực thông minh để tích lũy cho tương lai." },
+    { n: "Six of Pentacles", t: "Tình hình tài chính dư dả và thịnh vượng, chị không chỉ có đủ tiền nuông chiều bản thân mà còn trở thành mạnh thường quân phát lộc cho người khác." },
+    { n: "Seven of Pentacles", t: "Hạt giống chị gieo trồng bấy lâu nay đã bắt đầu ra quả rồi. Giờ là lúc chị thong thả đánh giá lại thành quả và chuẩn bị thu hoạch thôi." },
+    { n: "Eight of Pentacles", t: "Sự chăm chỉ, cần mẫn mài giũa mỗi ngày sẽ mang lại phần thưởng xứng đáng, biến chị thành một chuyên gia thực thụ trong lĩnh vực của mình." },
+    { n: "Nine of Pentacles", t: "Bức tranh tương lai phác họa một quý cô độc lập, kiêu kỳ, tự chủ tài chính, tận hưởng cuộc sống sang chảnh đáng mơ ước." },
+    { n: "Ten of Pentacles", t: "Điềm báo mang lại sự vững chắc về tài sản, gia đình hòa thuận êm ấm và một nền tảng cuộc sống rủng rỉnh không lo nghĩ." },
+    { n: "Page of Pentacles", t: "Một tin tức cực tốt lành về học tập hoặc công việc đang trên đường tới. Chị cứ chuẩn bị tinh thần đón nhận những khởi đầu đầy triển vọng nhé." },
+    { n: "Queen of Pentacles", t: "Chị sẽ trở thành tay hòm chìa khóa cực đỉnh, tích lũy được những khoản kha khá để cuộc sống lúc nào cũng an nhiên, tự tại." },
+    { n: "King of Pentacles", t: "Dự báo một điểm tựa vững vàng hoặc một quý nhân siêu giàu có sẽ xuất hiện để hỗ trợ, nâng đỡ mọi dự định của chị." },
+
+    { n: "Ace of Cups", t: "Một nguồn cảm xúc mới mẻ, trong lành xuất hiện tưới mát tâm hồn chị bằng những niềm vui nhỏ bé và sự ngọt ngào đáng yêu." },
+    { n: "Two of Cups", t: "Hứa hẹn chị sẽ tìm thấy một cạ cứng siêu thấu hiểu, một mối quan hệ đồng điệu, luôn biết cách lắng nghe chị từ những điều nhỏ nhất." },
+    { n: "Three of Cups", t: "Hành trình tới đầy ắp những buổi tụ tập vui nổ trời, tiếng cười thả ga và những cột mốc kỷ niệm hạnh phúc cùng hội bạn thân." },
+    { n: "Six of Cups", t: "Chị sẽ đón nhận những món quà hoài niệm siêu dễ thương hoặc những lời hỏi thăm ấm áp từ những người quen cũ đáng mến." },
+    { n: "Nine of Cups", t: "Vũ trụ gửi tín hiệu cầu được ước thấy, những mong ước giấu kín trong lòng bấy lâu nay của chị sẽ được hồi đáp trọn vẹn như phép màu." },
+    { n: "Ten of Cups", t: "Năng lượng hạnh phúc gia đình chạm đỉnh. Chị sẽ luôn được bao bọc trong tình yêu thương ấm áp, bình bình an an qua mỗi ngày." },
+    { n: "Page of Cups", t: "Chuẩn bị tinh thần đón nhận những lời nhắn lãng mạn siêu cute làm trái tim rung rinh, tâm hồn lúc nào cũng tươi vui như em bé." },
+    { n: "Knight of Cups", t: "Có một chàng kị sĩ mang trái tim ấm áp đang tiến về phía chị, mang theo một lời mời gọi ngọt ngào hoặc một cơ hội đầy lãng mạn." },
+    { n: "Queen of Cups", t: "Trái tim chị sẽ tràn ngập sự bao dung và thấu hiểu. Chị chính là chỗ dựa tinh thần bình yên nhất cho mọi người xung quanh." },
+    { n: "King of Cups", t: "Chị sẽ đạt đến sự chín chắn, điềm tĩnh tuyệt đối trong cảm xúc, không một chút áp lực nào có thể làm chị bớt đáng yêu được hết!" },
+
+    { n: "Ace of Wands", t: "Ngọn lửa nhiệt huyết bùng cháy rực rỡ! Một nguồn cảm hứng sáng tạo mới toanh sẽ thôi thúc chị bắt tay vào những kế hoạch đầy năng lượng." },
+    { n: "Three of Wands", t: "Tầm nhìn của chị được mở rộng ra thế giới bên ngoài, có nhiều cơ hội đi xa, khám phá hoặc bắt đầu một hướng đi đầy triển vọng." },
+    { n: "Four of Wands", t: "Dự báo một ngày vui đáng chúc mừng hoặc một cột mốc an cư, ổn định vững chắc đang kiên nhẫn chờ chị phía trước." },
+    { n: "Six of Wands", t: "Thời khắc của vinh quang và chiến thắng! Mọi sự cố gắng lặng thầm của chị bấy lâu nay đều được mọi người công nhận và vỗ tay tán thưởng." },
+    { n: "Eight of Wands", t: "Mọi việc sẽ tiến triển với tốc độ ánh sáng, tin vui dồn dập từ phương xa cứ thế bay tới tấp về với chị." },
+    { n: "Page of Wands", t: "Một tinh thần năng động tràn trề với những chuyến đi chơi xa, tha hồ lưu lại những bức ảnh check-in siêu xinh xắn." },
+    { n: "Queen of Wands", t: "Thần thái tự tin và sức hút cá nhân của chị tăng vọt, đứng ở bất cứ đâu chị cũng là tâm điểm chú ý vì quá rạng rỡ và cuốn hút." },
+    { n: "King of Wands", t: "Chị sẽ sở hữu nguồn năng lượng của một nhà lãnh đạo lôi cuốn, nói được làm được, truyền cảm hứng mạnh mẽ cho cả đội nhóm." },
+
+    { n: "Ace of Swords", t: "Tư duy siêu bén nhạy giúp chị nhìn thấu mọi rắc rối, dứt khoát cắt đuôi hết mấy chuyện phiền lòng cũ để nhẹ gánh bước tiếp." },
+    { n: "Two of Swords", t: "Một khoảng lặng cần thiết để chị cân bằng lại tâm trí. Khi chị bình tĩnh lắng nghe chính mình, quyết định đúng đắn nhất sẽ xuất hiện." },
+    { n: "Four of Swords", t: "Vũ trụ nhắn nhủ chị hãy tạm gác lại âu lo để nạp lại năng lượng. Một giấc ngủ ngon và sự nghỉ ngơi sẽ giúp chị hồi sinh mạnh mẽ." },
+    { n: "Six of Swords", t: "Hành trình dịch chuyển bình an. Chị sẽ chèo thuyền rời xa những mệt mỏi để hướng đến một vùng trời mới êm ả, hạnh phúc hơn." },
+    { n: "Page of Swords", t: "Sự nhạy bén về thông tin và xu hướng sẽ mang lại lợi thế lớn, giúp chị bắt trend siêu nhanh và luôn đi trước thời đại." }
+];
+
+            // Trộn bài ngẫu nhiên theo công thức chuẩn chạy từ âm sang dương
+            const shuffled = [...fullDeck].sort(() => Math.random() - 0.5);
+            // Lấy ra đúng 5 lá ngẫu nhiên không trùng lặp từ bộ bài đã trộn
+            const selected = shuffled.slice(0, 5);
+            const grid = document.getElementById('grid-cards');
+            
+            grid.innerHTML = "";
+            let flipped = 0;
+
+            selected.forEach(d => {
+                const c = document.createElement('div');
+                c.className = 'flip-card';
+                
+                // Đã sửa ${d.p} thành ${d.n} chính xác giúp hiển thị đúng tên lá bài
+                c.innerHTML = `<div class="flip-card-inner">
+                    <div class="card-front">✨</div>
+                    <div class="card-back" style="text-align:center; padding:10px;">
+                        <b>${d.n}</b><br>
+                        <small>${d.t}</small>
+                    </div>
+                </div>`;
+                
+                c.onclick = () => {
+                    if (typeof forcePlayMusic === "function") {
+                        forcePlayMusic();
+                    }
+                    
+                    if (!c.classList.contains('flipped')) {
+                        c.classList.add('flipped');
+                        flipped++;
+                        if (flipped === 5) {
+                            document.getElementById('next-to-final').style.display = 'block';
+                        }
+                    }
+                };
+                grid.appendChild(c);
+            });
+        }
+
+        function startFinalHeartFloat() {
+            setInterval(() => {
+                const h = document.createElement('div');
+                h.className = 'floating-heart';
+                h.innerText = ['❤️', '💖', '💓', '💗'][Math.floor(Math.random()*4)];
+                h.style.left = Math.random() * 100 + 'vw';
+                h.style.setProperty('--d', (Math.random() * 3 + 4) + 's');
+                h.style.setProperty('--x', (Math.random() * 100 - 50) + 'px');
+                h.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                document.body.appendChild(h);
+                setTimeout(() => h.remove(), 7000);
+            }, 300);
+        }
+
+        function showFinal() {
+            document.getElementById('flip-area').style.display = 'none';
+            document.getElementById('final-area').style.display = 'block';
+            document.body.style.background = "var(--bg-light)";
+            
+            music.play().then(() => {
+                isMusicPlaying = true;
+                musicBtn.innerText = "🎵";
+                musicBtn.classList.add('playing');
+            }).catch(error => {
+                console.log("Chặn phát tự động.");
+            });
+
+            startFinalHeartFloat();
+
+            const msg = `Những lá bài trên đã phần nào hé lộ hành trình đầy hứa hẹn phía trước có lẽ chị sẽ thay đổi rất nhiều nhưng với em, chị vẫn luôn là "bản gốc" quý giá nhất một "bản gốc" không phát hành lại đâu đó nên đừng tự ti nhé!\n\nHãy có một ngày sinh nhật thật vui vẻ nha! Mong Nguyên luôn hạnh phúc, không đau không bệnh, luôn bình an và dù ở bất cứ đâu cũng cảm thấy nhẹ nhàng.\n\nNói chung là mong những thứ tốt đẹp nhất sẽ đến với chị dù là hôm nay, ngày mai hay là sau này cũng vậy. À mà này có hay quên cũng đừng quên chăm sóc và nuông chiều bản thân mình nha ạ! ✨💖`;
+            let i = 0;
+            function type() {
+                if(i < msg.length) {
+                    document.getElementById('typewriter-text').innerHTML += msg.charAt(i) === '\n' ? '<br>' : msg.charAt(i);
+                    i++; setTimeout(type, 45);
+                }
+            }
+            type();
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+        }
+    </script>
+</body>
+</html>
